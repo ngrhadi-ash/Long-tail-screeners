@@ -16,22 +16,16 @@ submission.
 
 ## Screenshots
 
-> TODO before submission: add 2–4 real screenshots here (Builder Kit
-> requirement). Suggested captures, see `docs/SCREENSHOTS.md`:
->
-> 1. Overview — summary cards, filters and the ranked pool table
->    (`docs/screenshot-overview.png`)
-> 2. Dead pools view — status filter set to **Dead**
->    (`docs/screenshot-dead-pools.png`)
-> 3. Pool detail — score breakdown and “why this status?”
->    (`docs/screenshot-pool-detail.png`)
->
-> Screenshots taken in demo mode show the demo banner; retake with live data
-> once the Analyst key is in `.env` if possible.
+Taken with live CoinGecko Analyst data (Solana long-tail pools screened by
+24h volume and liquidity):
 
-<!-- ![Overview](docs/screenshot-overview.png) -->
-<!-- ![Dead pools](docs/screenshot-dead-pools.png) -->
-<!-- ![Pool detail](docs/screenshot-pool-detail.png) -->
+![Overview — summary cards, filters and the ranked pool table](docs/screenshot-overview.png)
+
+![Dead pools view — status filter set to Dead](docs/screenshot-dead-pools.png)
+
+![Pool detail — score breakdown and “why this status?”](docs/screenshot-pool-detail.png)
+
+A short demo video is in [`docs/demo.mp4`](docs/demo.mp4).
 
 ## Features
 
@@ -155,7 +149,9 @@ src/screener.mjs    Normalisation, activity score, alive/fading/dead, filters/so
 src/demo-data.mjs   Invented sample pools for demo mode (labelled in the UI)
 public/             index.html, styles.css, app.js, favicon.svg (no build step)
 env.example         COINGECKO_API_KEY= / PORT=3000 template, no real key
-docs/SCREENSHOTS.md How to capture the README screenshots
+docs/SCREENSHOTS.md How the README screenshots were captured
+docs/screenshot-*.png Live-data screenshots used in this README
+docs/demo.mp4       Short demo video (under 3 minutes)
 ```
 
 ## Notes and limitations
@@ -163,10 +159,9 @@ docs/SCREENSHOTS.md How to capture the README screenshots
 - Live mode needs an Analyst-level (or above) CoinGecko key because
   `/onchain/pools/megafilter` is Analyst+ only. Without one, demo mode is
   used and labelled as such everywhere sample data appears.
-- Megafilter parameter names follow the Builder Kit / CoinGecko docs notes
-  and are pending final verification against the live Analyst API; the
-  HTTP 400 fallback + local filtering above keep the screener correct either
-  way.
+- Megafilter parameter names were verified against the live Analyst API on
+  12 December 2026 (HTTP 200, filtered Solana pools returned); the HTTP 400
+  fallback + local filtering above remain as a safety net.
 - Only the first megafilter page is fetched; very deep long-tail pools beyond
   that page are out of scope for this hackathon build.
 - `checks=good_gt_score` and token safety data (mint/freeze authority,
