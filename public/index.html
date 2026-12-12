@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Long-tail Screener — Solana pools the market stopped looking at</title>
+    <meta
+      name="description"
+      content="Screen long-tail Solana liquidity pools by volume, liquidity, age and activity, using CoinGecko onchain data."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <div>
+          <h1>Long-tail Screener</h1>
+          <p class="tagline">Solana pools the market stopped looking at — alive, fading, or dead?</p>
+        </div>
+        <div class="header-actions">
+          <span id="mode-badge" class="mode-badge" hidden></span>
+          <button id="refresh" type="button">Refresh</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="demo-banner" class="demo-banner" hidden>
+      <div class="wrap">
+        <strong>Demo mode.</strong> No CoinGecko API key is configured, so this page is showing
+        invented sample pools — <em>not real market data</em>. Add
+        <code>COINGECKO_API_KEY</code> to <code>.env</code> and restart for live CoinGecko
+        onchain data.
+      </div>
+    </div>
+
+    <main class="wrap">
+      <section class="cards" aria-label="Summary">
+        <article class="card">
+          <span class="card-label">Pools shown</span>
+          <span class="card-value" id="stat-total">—</span>
+        </article>
+        <article class="card">
+          <span class="card-label"><span class="dot dot-alive"></span>Alive</span>
+          <span class="card-value" id="stat-alive">—</span>
+        </article>
+        <article class="card">
+          <span class="card-label"><span class="dot dot-fading"></span>Fading</span>
+          <span class="card-value" id="stat-fading">—</span>
+        </article>
+        <article class="card">
+          <span class="card-label"><span class="dot dot-dead"></span>Dead</span>
+          <span class="card-value" id="stat-dead">—</span>
+        </article>
+        <article class="card">
+          <span class="card-label">Total 24h volume</span>
+          <span class="card-value" id="stat-volume">—</span>
+        </article>
+        <article class="card">
+          <span class="card-label">Median liquidity</span>
+          <span class="card-value" id="stat-liquidity">—</span>
+        </article>
+      </section>
+
+      <section class="controls" aria-label="Filters">
+        <div class="control control-search">
+          <label for="q">Search pool, DEX or address</label>
+          <input id="q" type="search" placeholder="e.g. ALPHA, raydium, address…" autocomplete="off" />
+        </div>
+
+        <fieldset class="control control-status">
+          <legend>Status (our classification)</legend>
+          <div class="segmented" id="status-group" role="group" aria-label="Status">
+            <button type="button" data-status="all" class="active">All</button>
+            <button type="button" data-status="alive">Alive</button>
+            <button type="button" data-status="fading">Fading</button>
+            <button type="button" data-status="dead">Dead</button>
+          </div>
+        </fieldset>
+
+        <div class="control">
+          <label>24h volume (USD)</label>
+          <div class="range">
+            <input id="minVolume" type="number" min="0" placeholder="min" />
+            <span>–</span>
+            <input id="maxVolume" type="number" min="0" placeholder="max" />
+          </div>
+        </div>
+
+        <div class="control">
+          <label>Liquidity (USD)</label>
+          <div class="range">
+            <input id="minLiquidity" type="number" min="0" placeholder="min" />
+            <span>–</span>
+            <input id="maxLiquidity" type="number" min="0" placeholder="max" />
+          </div>
+        </div>
+
+        <div class="control">
+          <label>Pool age (hours)</label>
+          <div class="range">
+            <input id="minAgeHours" type="number" min="0" placeholder="min" />
+            <span>–</span>
+            <input id="maxAgeHours" type="number" min="0" placeholder="max" />
+          </div>
+        </div>
+
+        <div class="control">
+          <label for="sort">Sort by</label>
+          <div class="range">
+            <select id="sort">
+              <option value="score">Activity score</option>
+              <option value="volume">24h volume</option>
+              <option value="liquidity">Liquidity</option>
+              <option value="turnover">Turnover</option>
+              <option value="txns">Transactions</option>
+              <option value="change">Price change 24h</option>
+              <option value="age">Pool age</option>
+            </select>
+            <button id="order" type="button" title="Toggle sort direction">↓ desc</button>
+          </div>
+        </div>
+
+        <div class="control control-reset">
+          <button id="reset" type="button">Reset filters</button>
+        </div>
+      </section>
+
+      <p id="status-line" class="status-line" role="status">Loading pools…</p>
+      <div id="error-box" class="error-box" hidden></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="score" class="sortable">Score*</th>
+              <th>Pool</th>
+              <th class="num">Price</th>
+              <th data-sort="change" class="sortable num">24h %</th>
+              <th data-sort="volume" class="sortable num">Volume 24h</th>
+              <th data-sort="liquidity" class="sortable num">Liquidity</th>
+              <th data-sort="turnover" class="sortable num">Turnover</th>
+              <th data-sort="txns" class="sortable num">Txns 24h</th>
+              <th data-sort="age" class="sortable num">Age</th>
+              <th>Status*</th>
+            </tr>
+          </thead>
+          <tbody id="pool-rows"></tbody>
+        </table>
+        <p id="empty-state" class="empty-state" hidden>
+          No pools match these filters. Try widening the volume / liquidity / age ranges.
+        </p>
+      </div>
+
+      <p class="footnote">
+        * Activity score (0–100) and alive / fading / dead status are
+        <strong>this project's own calculations</strong> from the pool metrics above — they are
+        not CoinGecko fields. Click a row for the score breakdown and the reasons behind its
+        status. This is a discovery tool, not financial advice.
+      </p>
+    </main>
+
+    <aside id="detail" class="detail" hidden aria-label="Pool detail">
+      <button id="detail-close" type="button" aria-label="Close detail">×</button>
+      <div id="detail-body"></div>
+    </aside>
+    <div id="detail-backdrop" class="detail-backdrop" hidden></div>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p id="attribution">
+          Pool data: <a href="https://www.coingecko.com/en/api" rel="noopener">CoinGecko API</a>
+          (onchain / GeckoTerminal data for Solana).
+        </p>
+        <p>
+          Built for the Long Tail hackathon (Superteam × CoinGecko) — Analytics, Data &amp; Media
+          track. Solana network ID: <code>solana</code>.
+        </p>
+      </div>
+    </footer>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
