@@ -25,7 +25,7 @@ Taken with live CoinGecko Analyst data (Solana long-tail pools screened by
 
 ![Pool detail — score breakdown and “why this status?”](docs/screenshot-pool-detail.png)
 
-A short demo video is in [`docs/demo.mp4`](docs/demo.mp4).
+A short narrated demo video (81 seconds, English voice-over with captions) is in [`docs/demo-narrated.mp4`](docs/demo-narrated.mp4). A silent captioned version is in [`docs/demo.mp4`](docs/demo.mp4).
 
 ## Features
 
@@ -151,7 +151,8 @@ public/             index.html, styles.css, app.js, favicon.svg (no build step)
 env.example         COINGECKO_API_KEY= / PORT=3000 template, no real key
 docs/SCREENSHOTS.md How the README screenshots were captured
 docs/screenshot-*.png Live-data screenshots used in this README
-docs/demo.mp4       Short demo video (under 3 minutes)
+docs/demo-narrated.mp4  Narrated demo video (81 seconds)
+docs/demo.mp4       Silent captioned demo video
 ```
 
 ## Notes and limitations
